@@ -305,6 +305,14 @@ function Viewer({ l, q, setQ }: { l: TillLog; q: string; setQ: (q: string) => vo
   const lines = useMemo(() => readLog(f?.text ?? ''), [f])
   const visible = useMemo(() => filterLines(lines, filter, q), [lines, filter, q])
   const problems = useMemo(() => lines.filter((x) => x.problem).length, [lines])
+  // The assistant often quotes the previous log; say where a search does match.
+  const elsewhere = useMemo(() => {
+    const needle = q.trim().toLowerCase()
+    if (!needle || visible.length > 0) return null
+    const i = l.files.findIndex((x, j) => j !== file && x.text.toLowerCase().includes(needle))
+    return i < 0 ? null : i
+  }, [q, visible.length, l.files, file])
+  const fileLabel = (name: string) => (name === 'server.log.1' ? 'Previous log' : 'Current log')
   const start = Math.max(0, visible.length - shown)
   return (
     <Card
@@ -321,7 +329,7 @@ function Viewer({ l, q, setQ }: { l: TillLog; q: string; setQ: (q: string) => vo
           <Segmented
             label="File"
             value={String(file)}
-            options={l.files.map((x, i) => ({ value: String(i), label: x.name === 'server.log.1' ? 'Previous log' : 'Current log' }))}
+            options={l.files.map((x, i) => ({ value: String(i), label: fileLabel(x.name) }))}
             onChange={(v) => {
               setFile(Number(v))
               setShown(PAGE)
@@ -344,8 +352,23 @@ function Viewer({ l, q, setQ }: { l: TillLog; q: string; setQ: (q: string) => vo
         <Search value={q} onChange={setQ} placeholder="Find in this log" />
       </div>
       {visible.length === 0 ? (
-        <Empty title={q ? 'Nothing matches' : 'No lines to show'}>
-          {q ? 'Try fewer words, or show everything.' : filter === 'problems' ? 'No problem lines in this file.' : undefined}
+        <Empty title={q ? 'Nothing matches in this file' : 'No lines to show'}>
+          {elsewhere != null ? (
+            <button
+              className="btn sm"
+              onClick={() => {
+                setFile(elsewhere)
+                setFilter('all')
+                setShown(PAGE)
+              }}
+            >
+              Found in the {fileLabel(l.files[elsewhere]!.name).toLowerCase()} — show it
+            </button>
+          ) : q ? (
+            'Try fewer words, or show everything.'
+          ) : filter === 'problems' ? (
+            'No problem lines in this file.'
+          ) : undefined}
         </Empty>
       ) : (
         <>
