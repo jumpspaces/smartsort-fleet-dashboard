@@ -13,6 +13,7 @@ import { useSession } from '../lib/session.tsx'
 import { ConfirmButton } from '../components/forms.tsx'
 import { Fortnight, Tags, Timeline, TillActions, TwoDays } from './till/TillExtras.tsx'
 import { CloudHolds, RemoteFixes, StuckRows, TillScreen, TillSettings, useLiveLease } from './till/Control.tsx'
+import { TillLogsCard } from './Logs.tsx'
 
 export function Till({ id }: { id: string }) {
   // Polled faster while the till is live and its numbers move by the second.
@@ -118,6 +119,7 @@ function TillPage({
           <Vitals d={d} />
           <Timeline id={d.deviceId} />
           <Errors id={d.deviceId} />
+          <TillLogsCard d={d} />
         </div>
         <div className="stack">
           <Uptime id={d.deviceId} />

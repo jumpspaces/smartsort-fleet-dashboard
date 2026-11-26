@@ -42,6 +42,18 @@ export function useDeviceErrors(id: string) {
   return useQuery(`errors:${id}`, (s) => api.deviceErrors(client, id, s), { every: SLOW })
 }
 
+/** Logs the tills sent — one till's, or the fleet's newest. */
+export function useTillLogs(deviceId?: string, every = SLOW) {
+  const { client } = useSession()
+  return useQuery(`logs:${deviceId ?? 'all'}`, (s) => api.tillLogs(client, deviceId, s), { every })
+}
+
+/** One log with its text. It never changes once sent, so it is not polled. */
+export function useTillLog(id: string) {
+  const { client } = useSession()
+  return useQuery(`log:${id}`, (s) => api.tillLog(client, id, s))
+}
+
 export function useDeviceCommands(id: string, every = 15_000) {
   const { client } = useSession()
   return useQuery(`commands:${id}`, (s) => api.deviceCommands(client, id, s), { every })

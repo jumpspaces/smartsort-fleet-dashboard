@@ -33,6 +33,7 @@ import { Help, HelpRequestPage } from './pages/Help.tsx'
 import { Receipts } from './pages/Receipts.tsx'
 import { Phones } from './pages/Phones.tsx'
 import { Cloud } from './pages/Cloud.tsx'
+import { LogPage, Logs } from './pages/Logs.tsx'
 
 export function App() {
   const [session, setSession] = useState<Session | null>(loadSession)
@@ -90,6 +91,7 @@ const NAV: { group: string | null; items: Nav[] }[] = [
     items: [
       { page: 'receipts', path: '/receipts', label: 'Find a sale', icon: 'receipt' },
       { page: 'problems', path: '/problems', label: 'App problems', icon: 'bug', also: 'problem' },
+      { page: 'logs', path: '/logs', label: 'Till logs', icon: 'list', also: 'log' },
       { page: 'fixes', path: '/fixes', label: 'Remote fixes', icon: 'wrench' },
       { page: 'updates', path: '/updates', label: 'Updates', icon: 'upload', also: 'update' },
     ],
@@ -290,6 +292,10 @@ function Page({ route, params }: { route: Route; params: URLSearchParams }) {
       return <Phones params={params} />
     case 'cloud':
       return <Cloud params={params} />
+    case 'logs':
+      return <Logs />
+    case 'log':
+      return <LogPage id={route.id} />
     default:
       return (
         <div className="card empty">

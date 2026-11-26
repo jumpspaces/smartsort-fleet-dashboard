@@ -1,5 +1,8 @@
 import type { Client } from './client.ts'
 import type {
+  LogRead,
+  TillLog,
+  TillLogSummary,
   Alert,
   AlertState,
   CalendarEvent,
@@ -603,3 +606,16 @@ export const clearCloudCrashes = (c: Client) => c.post<{ at: string; starts: num
 /** Asks the droplet's helper; the password is asked again because images and dumps go for good. */
 export const requestCloudCleanup = (c: Client, items: string[], password: string) =>
   c.post<CloudSpace>('/fleet/cloud/clean-up', { items, password })
+
+/* ------------------------------------------------------------- till logs */
+
+export const tillLogs = (c: Client, deviceId?: string, signal?: AbortSignal) =>
+  c.get<TillLogSummary[]>(`/fleet/logs${qs({ deviceId, limit: deviceId ? 20 : 100 })}`, signal)
+
+export const tillLog = (c: Client, id: string, signal?: AbortSignal) => c.get<TillLog>(`/fleet/logs/${enc(id)}`, signal)
+
+export const downloadTillLog = (c: Client, id: string) => c.download(`/fleet/logs/${enc(id)}/download`, 'till.log')
+
+/** The assistant's read of one log; kept with the log unless `fresh`. */
+export const readTillLog = (c: Client, id: string, fresh = false) =>
+  c.post<LogRead>(`/fleet/logs/${enc(id)}/read${fresh ? '?fresh=1' : ''}`)

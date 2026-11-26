@@ -6,7 +6,7 @@ import { Card, Empty, Live, Loadable, PageHeader, Segmented, When } from '../com
 import { useApi, useShopIndex } from '../data.ts'
 import { bytes, date, exact } from '../lib/format.ts'
 import { invalidate, useAction } from '../lib/query.ts'
-import { helpHref, href, shopHref, tillHref, useSetParams } from '../lib/router.ts'
+import { helpHref, href, logHref, shopHref, tillHref, useSetParams } from '../lib/router.ts'
 import { useSession } from '../lib/session.tsx'
 
 const STATUS_LABEL: Record<HelpStatus, string> = { open: 'Waiting', answered: 'Answered', closed: 'Closed' }
@@ -277,11 +277,18 @@ function Snapshot({ r }: { r: HelpRequestDetail }) {
 function Logs({ r }: { r: HelpRequestDetail }) {
   const l = r.logs
   return (
-    <Card title="Its logs" sub="Asked for when the request arrived.">
+    <Card title="Its logs" sub="Asked for when the request arrived — kept under Till logs.">
       {!l ? (
         <div className="small muted">Not collected: {r.logsNote}</div>
       ) : l.state === 'pending' || l.state === 'sent' ? (
         <div className="small muted">Waiting for the till to send them — it does at its next check-in.</div>
+      ) : l.ok && l.logId ? (
+        <div className="row small">
+          <span className="sub">{l.result}</span>
+          <a className="btn sm" href={logHref(l.logId)}>
+            Read the log
+          </a>
+        </div>
       ) : l.ok ? (
         <pre className="mono small" style={{ maxHeight: 420, overflow: 'auto', whiteSpace: 'pre-wrap', margin: 0 }}>
           {l.result || '(empty)'}

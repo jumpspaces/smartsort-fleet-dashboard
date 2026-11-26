@@ -1442,7 +1442,16 @@ export interface HelpSnapshot {
 export interface HelpRequestDetail extends HelpRequest {
   tillName: string | null
   snapshot: HelpSnapshot | null
-  logs: { id: string; state: string; ok: boolean | null; result: string | null; error: string | null; completedAt: string | null } | null
+  logs: {
+    id: string
+    state: string
+    ok: boolean | null
+    result: string | null
+    error: string | null
+    completedAt: string | null
+    /** Where they are kept once they arrived (Till logs); null while waiting, or from a server before logs were kept. */
+    logId?: string | null
+  } | null
   logsNote: string | null
   /** After a reply: whether it reached the owner's phone too. */
   pushed?: boolean
@@ -1682,4 +1691,48 @@ export interface CloudDependency {
   lastOkAt: string | null
   lastFailAt: string | null
   lastError: string | null
+}
+
+/* ------------------------------------------------------------- till logs */
+
+export interface TillLogFileInfo {
+  name: string
+  bytes: number
+  lines: number
+  /** Only the newest part of a file over the till's cap was sent. */
+  truncated: boolean
+}
+
+/** A log a till sent up: `full` from logs.upload, `tail` from an older till's logs.collect. */
+export interface TillLogSummary {
+  id: string
+  deviceId: string
+  shopId: string | null
+  commandId: string | null
+  kind: 'full' | 'tail'
+  requestedByLabel: string | null
+  appVersion: string | null
+  files: TillLogFileInfo[]
+  rawBytes: number
+  storedBytes: number
+  createdAt: string
+  shopName: string | null
+  terminalCode: string | null
+  machineName: string | null
+}
+
+export interface TillLog extends Omit<TillLogSummary, 'files'> {
+  files: (TillLogFileInfo & { text: string })[]
+}
+
+export interface LogRead {
+  content: {
+    verdict: 'healthy' | 'minor' | 'needs_attention' | 'urgent'
+    headline: string
+    problems: { title: string; evidence: string; meaning: string }[]
+    likelyCause: string
+    nextSteps: string[]
+  }
+  createdAt: string
+  cached: boolean
 }

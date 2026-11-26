@@ -22,6 +22,7 @@ const LISTS = {
   accounts: null,
   calendar: null,
   help: 'helpRequest',
+  logs: 'log',
   receipts: null,
   phones: null,
   cloud: null,
@@ -74,6 +75,7 @@ export const shopHref = (id: string) => href(`/shops/${encodeURIComponent(id)}`)
 export const problemHref = (fingerprint: string) => href(`/problems/${encodeURIComponent(fingerprint)}`)
 export const updateHref = (id: string) => href(`/updates/${encodeURIComponent(id)}`)
 export const helpHref = (id: string) => href(`/help/${encodeURIComponent(id)}`)
+export const logHref = (id: string) => href(`/logs/${encodeURIComponent(id)}`)
 /** A sale search, optionally inside one shop. */
 export const receiptsHref = (q: string, shopId?: string) => href('/receipts', { q, shopId })
 
